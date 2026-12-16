@@ -372,8 +372,8 @@
       if (flightForInterview && flightForInterview.AirlineCode) url = url + "&airlinecode=" + flightForInterview.AirlineCode;
       if (flightForInterview && flightForInterview.Airline) url = url + "&airlinename=" + flightForInterview.Airline;
       if (flightForInterview && flightForInterview.Dest) url = url + "&dest=" + flightForInterview.Dest;
-      if (flightForInterview && flightForInterview.DestName) url = url + "&destname=" + flightForInterview.DestName;
-
+      if (flightForInterview && flightForInterview.Dest) url = url + "&destname=" + flightForInterview.Dest;
+  
       document.getElementById('inputFlightCodeID').value = "";
       window.location.href = url;
     }

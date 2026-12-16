@@ -53,7 +53,8 @@ function load_flight_list() {
         var Airline = '"Airline"' + ":" + '"' +  flightRawList[i].Airline + '", '; //name
         var AirlineCode = '"AirlineCode"' + ":" + '"' +  flightRawList[i].AirlineCode + '", ';//code
         var Dest = '"Dest"' + ":" + '"' +  flightRawList[i].Dest + '", ';
-        var DestName = '"DestName"' + ":" + '"' +  flightRawList[i].DestName + '", ';
+        // var DestName = '"DestName"' + ":" + '"' +  flightRawList[i].DestName + '", ';
+        var DestName = '"DestName"' + ":" + '"' +  flightRawList[i].Dest + '", ';
         var Via = "";
         var ViaName = "";
 
