@@ -289,7 +289,7 @@
           var row = daily_plan_data[i];
             { 
                 data.addRows([[row.Date_Time, 
-                row.Flight, row.DestName, 
+                row.Flight, row.Dest, 
                 //row.Next, 
                 //row.doop, 
                 Number(row.remaining_flights), 
@@ -356,7 +356,7 @@
         document.getElementById("download_time").innerHTML = "Data updated at: " + download_time;
 
         //overall_status
-        var overall_status =  "QSM Departures: " + "Total quota: " + total_quota;
+        var overall_status =  "Total quota: " + total_quota;
         overall_status += " - Total completed: " + total_completed ;
         overall_status +=  " (" + total_completed_percent +  "%)";
         //overall_status += " - Quota completed: " + total_quota_completed;
@@ -383,7 +383,8 @@
     </script>
   </head>
   <body>
-    </br></br></br></br>
+    <h2  style="text-align:center;">YYC - Ground Transportation and Parking</h2>
+    </br>
     <div>
       <input list="flightDropBoxList" 
         onchange="select_flight()"  

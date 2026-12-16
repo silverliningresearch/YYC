@@ -100,7 +100,7 @@ function initCurrentTimeVars() {
         total_arrival_quota = 170;
       break;           
     default:
-      total_quota = 500;
+      total_quota = 1000;
       total_arrival_quota = 150;
       break;
   }
