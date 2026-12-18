@@ -91,13 +91,13 @@
         interviewStatsUrl = `${dataSourceBase}/${prj}/interview_statistics.js?token=${userToken}`;
         quotaDataUrl = `${dataSourceBase}/${prj}/quota_data.js?token=${userToken}`;
         invalidCasesUrl = `${dataSourceBase}/${prj}/invalid_cases.js?token=${userToken}`;
-        flightListUrl = `${dataSourceBase}/${prj}/YYC_flight_list.js?token=${userToken}`;
+        flightListUrl = `${dataSourceBase}/YYC_ROUTE/YYC_flight_list.js?token=${userToken}`;
       } else {
         // Fallback GitHub repository without token
         interviewStatsUrl = `${dataSourceBase}/${prj}/interview_statistics.js`;
         quotaDataUrl = `${dataSourceBase}/${prj}/quota_data.js`;
         invalidCasesUrl = `${dataSourceBase}/${prj}/invalid_cases.js`;
-        flightListUrl = `${dataSourceBase}/${prj}/YYC_flight_list.js`;
+        flightListUrl = `${dataSourceBase}/YYC_ROUTE/YYC_flight_list.js`;
       }
 
       // Load remote data scripts via fetch+eval to bypass MIME type restriction
@@ -356,7 +356,7 @@
         document.getElementById("download_time").innerHTML = "Data updated at: " + download_time;
 
         //overall_status
-        var overall_status =  "Total quota: " + total_quota;
+        var overall_status =  "Total monthly quota: " + total_quota;
         overall_status += " - Total completed: " + total_completed ;
         overall_status +=  " (" + total_completed_percent +  "%)";
         //overall_status += " - Quota completed: " + total_quota_completed;

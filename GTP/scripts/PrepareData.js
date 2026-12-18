@@ -87,21 +87,21 @@ function initCurrentTimeVars() {
   switch(currentMonth) {
     case "08-2023":      
         total_quota = 675;
-        total_arrival_quota = 150;
       break;
     
       case "10-2023":      
         total_quota = 500;
-        total_arrival_quota = 150;
       break;      
 
     case "05-2024":      
         total_quota = 600;
-        total_arrival_quota = 170;
-      break;           
+      break;    
+      
+    case "12-2026":      
+        total_quota = 200;
+      break;  
     default:
-      total_quota = 1000;
-      total_arrival_quota = 150;
+      total_quota = 200;
       break;
   }
 }
