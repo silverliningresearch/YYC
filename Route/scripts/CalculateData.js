@@ -120,17 +120,10 @@ function getDOOP(date) //"07-02-2023"
 
 function isNotThePastDate(date) //"07-02-2023"
 {
-  var current_day_of_month =  new Date().getDate();
-  var current_month =  new Date().getMonth()+1;
-
-  var parts = date.split("-")
-  var flight_day = parseInt(parts[0]);
-  var Month = parseInt(parts[1]);
-  
-  var result = ((flight_day >= current_day_of_month) || (Month>current_month));
-  //console.log("flight_day", date);
-  //console.log("current_day_of_month", current_day_of_month);
-  return (result);
+  var parts = date.split("-");
+  var today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return (new Date(parts[2], parts[1]-1, parts[0]) >= today); //compare full date, incl. year
 }
 
 

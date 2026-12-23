@@ -1,0 +1,419 @@
+<html>
+    <head>
+		<title>YYC - GEI Departures</title>
+    <link rel="icon" type="image/x-icon" href="images/favicon.ico">
+ 
+         <!-- >>>Datagateway -->
+   <script type="text/javascript">
+    // Configuration for fallback system
+    const CONFIG_URL = 'https://raw.githubusercontent.com/silverliningresearch/aptgateway/main/config.json?t=' + new Date().getTime();
+    let prj ="YYC_GEID";
+    
+    // Global variables to store config and data sources
+    let gatewayConfig = null;
+    let dataSourceBase = '';
+    let requiresToken = false;
+    let userToken = '';
+    let chartsReady = false;
+    let dataReady = false;
+
+    // Parse token from URL query parameter
+    function getTokenFromURL() {
+      const queryString = window.location.search;
+      const urlParams = new URLSearchParams(queryString);
+      return urlParams.get('token') || '';
+    }
+
+    // Get token on page load
+    userToken = getTokenFromURL();
+
+    if (userToken) {
+      console.log('Token found in URL');
+    } else {
+      console.log('No token in URL - will use fallback mode if token is required');
+    }
+
+    // Fetch configuration and load data scripts
+    async function loadConfiguration() {
+      try {
+        const response = await fetch(CONFIG_URL);
+        gatewayConfig = await response.json();
+
+        // Determine data source based on mode
+        if (gatewayConfig.mode === 'primary') {
+          dataSourceBase = gatewayConfig.primary.url;
+          requiresToken = gatewayConfig.primary.requiresToken;
+        } else if (gatewayConfig.mode === 'fallback') {
+          dataSourceBase = gatewayConfig.fallback.url;
+          requiresToken = gatewayConfig.fallback.requiresToken;
+        }
+
+        // If token is required but not provided - warn
+        if (requiresToken && !userToken) {
+          console.warn('Token required but not provided.');
+        }
+
+        // Display current mode for debugging
+        console.log(`Gateway Mode: ${gatewayConfig.mode}`);
+        console.log(`Data Source: ${dataSourceBase}`);
+        console.log(`Requires Token: ${requiresToken}`);
+
+      } catch (error) {
+        console.error('Error loading configuration:', error);
+        alert('Failed to load gateway configuration. Application cannot start.');
+        return; // Stop execution if config fails
+      }
+
+      // Load data scripts dynamically
+      try {
+        // Check for Mixed Content (HTTPS page loading HTTP content)
+        if (window.location.protocol === 'https:' && dataSourceBase.startsWith('http:')) {
+          const msg = 'Security Error: Cannot load insecure (HTTP) data from a secure (HTTPS) page. Please use HTTP or update the server to HTTPS.';
+          console.error(msg);
+          alert(msg);
+          return;
+        }
+
+        await loadDataScripts();
+      } catch (error) {
+        console.error('Error loading data scripts:', error);
+        alert(`Failed to load data scripts: ${error.message}\nPlease check your connection or token.`);
+      }
+    }
+
+    // Load data scripts based on configuration
+    async function loadDataScripts() {
+      // Build URLs with or without token
+      let interviewStatsUrl, interviewStatsArrUrl, quotaDataUrl, invalidCasesUrl, flightListUrl;
+
+      if (requiresToken && userToken) {
+        // Primary server with token
+        interviewStatsUrl = `${dataSourceBase}/${prj}/interview_statistics.js?token=${userToken}`;
+        quotaDataUrl = `${dataSourceBase}/${prj}/quota_data.js?token=${userToken}`;
+        invalidCasesUrl = `${dataSourceBase}/${prj}/invalid_cases.js?token=${userToken}`;
+        flightListUrl = `${dataSourceBase}/YYC_Route/YYC_flight_list.js?token=${userToken}`;
+      } else {
+        // Fallback GitHub repository without token
+        interviewStatsUrl = `${dataSourceBase}/${prj}/interview_statistics.js`;
+        quotaDataUrl = `${dataSourceBase}/${prj}/quota_data.js`;
+        invalidCasesUrl = `${dataSourceBase}/${prj}/invalid_cases.js`;
+        flightListUrl = `${dataSourceBase}/YYC_Route/YYC_flight_list.js`;
+      }
+
+      // Load remote data scripts via fetch+eval to bypass MIME type restriction
+      try {
+        console.log('Loading script:', interviewStatsUrl);
+        await fetchAndEval(interviewStatsUrl);
+        await fetchAndEval(quotaDataUrl);
+        await fetchAndEval(invalidCasesUrl);
+        await fetchAndEval(flightListUrl);
+
+        console.log('Remote data scripts loaded successfully');
+
+      } catch (error) {
+        console.error('Error loading remote data scripts:', error);
+        throw error;
+      }
+
+      // Load logic scripts after data scripts are loaded
+      try {
+        await loadScript('scripts/PrepareData.js');
+        await loadScript('scripts/CalculateData.js');
+        await loadScript('scripts/flight_search.js');
+        console.log('Logic scripts loaded successfully');
+      } catch (error) {
+        console.error('Error loading logic scripts:', error);
+        throw error;
+      }
+
+      // Signal that data is ready
+      dataReady = true;
+      console.log('Data ready');
+      attemptDraw();
+    }
+
+    // Fetch a JS file as text and eval it (bypasses MIME type restriction from raw.githubusercontent.com)
+    // Uses globalThis assignment to escape function scope (let/var inside a function eval are NOT global)
+    function fetchAndEval(url) {
+      return fetch(url)
+        .then(response => {
+          if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
+          return response.text();
+        })
+        .then(code => {
+          // Replace first `let/const/var varName` declaration with `globalThis.varName`
+          // so the variable is accessible globally after eval
+          const globalCode = code.replace(/^\s*(let|const|var)\s+(\w+)/, 'globalThis.$2');
+          eval(globalCode);
+        });
+    }
+
+    // Helper function to load a script dynamically (for local scripts)
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = src;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error(`Failed to load script: ${src}`));
+        document.head.appendChild(script);
+      });
+    }
+
+    function onChartsLoaded() {
+      console.log('Google Charts loaded');
+      chartsReady = true;
+      attemptDraw();
+    }
+
+    function attemptDraw() {
+      if (chartsReady && dataReady) {
+        console.log('Both Charts and Data ready. Drawing table...');
+        drawTable();
+      } else {
+        console.log(`Waiting... Charts: ${chartsReady}, Data: ${dataReady}`);
+      }
+    }
+
+    // Start loading configuration when the page loads
+    window.onload = loadConfiguration;
+  </script>
+  <!-- <<<Datagateway -->
+     
+    <link href="css/styles.css" rel ="stylesheet" type="text/css" />
+    <style>
+      .table-font {
+        font-size: 16px;
+        /* height: 18px; */
+      }
+
+      .filter-font {
+        font-size: 16px;
+        /* height: 18px; */
+      }
+       .button {
+        border: none;
+        color: white;
+        padding: 15px 15px;
+        text-align: center;
+        justify-content: center;
+        align-items: center;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 18px;
+        width: 200px;
+        margin: 4px 2px;
+        cursor: pointer;
+        margin: 0;
+        position: relative;
+        left: 50%;
+        -ms-transform: translate(-50%, -50%);
+        transform: translate(-50%, -50%);
+      }
+
+      .red {background-color: #f44336;;} /* Red */
+
+      .blue {background-color: #0099CC;;} /* Blue */ 
+
+
+
+      h1 {text-align: center;}
+
+          
+    .button {
+      border: none;
+      font: sans-serif;
+      color: #414747;
+      padding: 15px 15px;
+      text-align: center;
+      justify-content: center;
+      align-items: center;
+      text-decoration: none;
+      display: inline-block;
+      font-size: 18px;
+      width: 200px;
+      margin: 4px 2px;
+      cursor: pointer;
+      margin: 0;
+      position: relative;
+      left: 50%;
+      -ms-transform: translate(-50%, -50%);
+      transform: translate(-50%, -50%);
+    }
+
+    .red {background-color: #D70321; color: white;} /* YYC red */
+
+    .blue {background-color: #0099CC;;} /* Blue */ 
+
+    .yellow {background-color: #fff19a;;} /* yellow */ 
+
+
+    h2 {text-align: left; color: #000000; font: sans-serif;}
+
+    </style>
+
+		<script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <script type="text/javascript">
+      function isNextDay()
+      {
+        const queryString = window.location.search;
+        const urlParams = new URLSearchParams(queryString);
+
+        //?nextday=true
+        return(urlParams.has('nextday'));
+      }
+      //google.charts.load('current', {'packages':['table']});
+      google.charts.load('current', {'packages':['table','corechart', 'controls']});
+      google.charts.setOnLoadCallback(onChartsLoaded);
+
+      function drawTable() {
+        load_flight_list();
+        document.getElementById('inputFlightCodeID').value = "";
+        CalculateAirportAirLineReport();
+        var data = new google.visualization.DataTable();
+
+        data.addColumn('string', 'Time');
+        data.addColumn('string', 'Flight');
+        data.addColumn('string', 'To');
+        //data.addColumn('string', 'Via');
+        //data.addColumn('string', 'DOOP');
+        data.addColumn('number', 'Remaining Flights');
+        data.addColumn('number', 'Quota');
+        data.addColumn('number', 'Completed');
+				data.addColumn('number', 'Missing');
+        data.addColumn('number', 'Completed %');
+        data.addColumn('number', 'Priority Score');
+        data.addColumn('number', 'Priority');
+        
+        //add data
+        for (i = 0; i < daily_plan_data.length; i++) {
+          var row = daily_plan_data[i];
+            { 
+                data.addRows([[row.Date_Time, 
+                row.Flight, row.Dest, 
+                //row.Next, 
+                //row.doop, 
+                Number(row.remaining_flights), 
+                Number(row.Quota), Number(row.Completed), Number(row.Difference), 
+                Number(row.Completed_percent), 
+                Number(row.Prioritisation_score), 
+                Number(row.Priority)]]);
+            }
+          }
+
+        //highlight priority one
+        var priority_col = data.getNumberOfColumns()-1; //last one
+        for (var i = 0; i < data.getNumberOfRows(); i++) {
+          for (j=0; j < data.getNumberOfColumns(); j++) {
+            if (data.getValue(i, priority_col) ==1) 
+            {
+              data.setProperty(i, j, 'style', 'background-color:#FFCCCB');
+            }
+            else {
+              //data.setProperty(i, j, 'style', 'background-color:white; font-size: 15px');
+            }
+          }
+        }
+
+        //create a dashboard.
+        var dashboard = new google.visualization.Dashboard(
+        document.getElementById('dashboard_div'));
+
+        //create fiter
+        var options = {
+          'filterColumnLabel': 'To',
+          "ui": {"label": "", 
+                "labelStacking": 'horizotal',
+                "caption": "Select terminal",
+                }
+        };
+        
+        var tableFilter = new google.visualization.ControlWrapper({
+          'controlType': 'CategoryFilter',
+          'containerId': 'filter_div',
+          'options': options
+        });
+
+        // Create table
+        var tableChart = new google.visualization.ChartWrapper({
+          'chartType': 'Table',
+          'containerId': 'table_div',
+          'options': {
+            'allowHtml': true, 
+            'cssClassNames': {tableCell: 'table-font', headerRow: 'table-font', headerCell: 'googleHeaderCell' },
+            'sortColumn': 0, //time
+            'showRowNumber': false, 'width': '100%', 'height': '100%'
+          }
+        });
+
+        dashboard.bind(tableFilter, tableChart);
+
+        var view = new google.visualization.DataView(data);
+        view.hideColumns([priority_col, priority_col-1]); //hide priority one
+        document.getElementById("filter_div").style.display = "none";
+        dashboard.draw(view);
+
+        //Update time info
+        document.getElementById("download_time").innerHTML = "Data updated at: " + download_time;
+
+        //overall_status
+        var overall_status =  "Total quota: " + total_quota;
+        overall_status += " - Total completed: " + total_completed ;
+        overall_status +=  " (" + total_completed_percent +  "%)";
+        //overall_status += " - Quota completed: " + total_quota_completed;
+        document.getElementById("overall_status").innerHTML =overall_status;
+      }
+    
+      function start_new_interview() {
+      console.log("start_new_interview");
+      
+      let url = "https://survey.alchemer-ca.com/s3/50694088/YYC-GEI-Departures?";
+
+      if (flightForInterview && flightForInterview.Flight) url = url + "flight=" + flightForInterview.Flight;
+      if (flightForInterview && flightForInterview.AirlineCode) url = url + "&airlinecode=" + flightForInterview.AirlineCode;
+      if (flightForInterview && flightForInterview.Airline) url = url + "&airlinename=" + flightForInterview.Airline;
+      if (flightForInterview && flightForInterview.Dest) url = url + "&dest=" + flightForInterview.Dest;
+      if (flightForInterview && flightForInterview.Dest) url = url + "&destname=" + flightForInterview.Dest;
+      if (userToken) url = url + "&user_token=" + encodeURIComponent(userToken);
+  
+      document.getElementById('inputFlightCodeID').value = "";
+      window.location.href = url;
+    }
+
+
+
+    </script>
+  </head>
+  <body>
+    <h2  style="text-align:center;">YYC - GEI Departures</h2>
+    </br>
+    <div>
+      <input list="flightDropBoxList" 
+        onchange="select_flight()"  
+        onkeyup="update_drop_box_list()" 
+        placeholder="Please key in flight number:"
+        name="inputFlightCodeID" id="inputFlightCodeID" >
+      <datalist id="flightDropBoxList">
+    </div>  
+  
+    <div>
+      </br></br></br></br>
+      <button onclick="start_new_interview()" class="button red">Start survey</button>
+      </br></br>
+    </div>
+  
+    <div style="background-color:#D70321;">
+    </br>
+    </div>
+
+    <h5 id="download_time"></h5>
+    <h4 id="overall_status"></h4>
+
+    <div id="dashboard_div">
+      <!--Divs that will hold each control and chart-->
+      <div id="filter_div" style="font-size: 15px"> </div>
+        </br>
+      <div id="table_div"></div>
+    </div>
+
+  </body>
+</html>

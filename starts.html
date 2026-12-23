@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>YYC Start Links</title>
+  <link rel="icon" type="image/x-icon" href="Route/images/favicon.ico">
+
+<style>
+  
+  /* h1 {text-align: center;}
+
+ */
+  h2 {text-align: center;}
+.button {
+  background-color: #4CAF50; /* Green */
+  border: none;
+  color: white;
+  padding: 15px 32px;
+  text-align: center;
+  text-decoration: none;
+  display: inline-block;
+  font-size: 16px;
+  width: 300px;
+  margin: 4px 2px;
+  cursor: pointer;
+}
+
+.red {background-color: #f44336;;} /* Red */
+.blue {background-color: #008CBA;;} /* Blue */ 
+
+</style>
+
+
+</head>
+<body>
+
+  <h2>YYC - Start Links</h2>
+  <div style="background-color: #D70321;">
+  </br>
+  </div>
+
+   <h3>
+    </br>
+      <a href="https://silverliningresearch.github.io/YYC/Route/start" target="_blank" class="pass-param">
+        01. Route survey - Start Link
+      </a> </br> </br>
+      <a href="https://silverliningresearch.github.io/YYC/GTPD/start" target="_blank" class="pass-param">
+        02. GTP Departures survey - Start Link
+      </a> </br> </br>
+      <a href="https://silverliningresearch.github.io/YYC/Cons/start" target="_blank" class="pass-param">
+        03. Concessions survey - Start Link
+      </a> </br> </br>
+      <a href="https://silverliningresearch.github.io/YYC/GEID/start" target="_blank" class="pass-param">
+        04. GEI Departures survey - Start Link
+      </a> </br> </br>
+      <a href="#" target="_blank" class="pass-param">
+        05. GEI Arrivals survey - Start Link
+      </a> </br> </br>
+      <a href="https://silverliningresearch.github.io/YYC/ASQD/start" target="_blank" class="pass-param">
+        06. ASQ Departures survey - Start Link
+      </a> </br> </br>
+
+
+
+
+  </h3>
+
+
+  <script>
+      document.addEventListener('DOMContentLoaded', function() {
+          
+          // --- Helper: Display current parameter on the page for testing ---
+          const paramName = 'token'; // The parameter we are looking for
+          const currentParams = new URLSearchParams(window.location.search);
+          const currentParamValue = currentParams.get(paramName);
+          const statusBox = document.getElementById('status-box');
+          
+          // --- Core Logic: Pass parameter on click ---
+          const links = document.querySelectorAll('.pass-param');
+
+          links.forEach(link => {
+              link.addEventListener('click', function(event) {
+                  event.preventDefault(); // Stop normal click behavior
+                  
+                  const urlParams = new URLSearchParams(window.location.search);
+                  const paramValue = urlParams.get(paramName);
+                  
+                  // Build destination URL
+                  const destinationUrl = new URL(this.href);
+                  
+                  if (paramValue) {
+                      // Append the parameter to the clicked link's destination
+                      destinationUrl.searchParams.set(paramName, paramValue);
+                  } else {
+                      alert("Note: No parameter found in current URL, opening standard link.");
+                  }
+                  
+                  // Navigate to the new URL
+                  if (this.target === '_blank') {
+                      window.open(destinationUrl.toString(), '_blank'); // Opens in new tab
+                  } else {
+                      window.location.href = destinationUrl.toString(); // Opens in same tab
+                  }
+              });
+          });
+
+      });
+  </script>
+</body>
+</html>
+
+

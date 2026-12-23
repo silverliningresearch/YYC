@@ -240,14 +240,14 @@
       transform: translate(-50%, -50%);
     }
 
-    .red {background-color: #f44336;;} /* Red */
+    .red {background-color: #D70321; color: white;} /* YYC red */
 
     .blue {background-color: #0099CC;;} /* Blue */ 
 
     .yellow {background-color: #fff19a;;} /* yellow */ 
 
 
-    h2 {text-align: left; color: #414747; font: sans-serif;}
+    h2 {text-align: left; color: #000000; font: sans-serif;}
 
     </style>
 
@@ -356,7 +356,7 @@
         document.getElementById("download_time").innerHTML = "Data updated at: " + download_time;
 
         //overall_status
-        var overall_status =  "Total monthly quota: " + total_quota;
+        var overall_status =  "Total quota: " + total_quota;
         overall_status += " - Total completed: " + total_completed ;
         overall_status +=  " (" + total_completed_percent +  "%)";
         //overall_status += " - Quota completed: " + total_quota_completed;
@@ -373,6 +373,7 @@
       if (flightForInterview && flightForInterview.Airline) url = url + "&airlinename=" + flightForInterview.Airline;
       if (flightForInterview && flightForInterview.Dest) url = url + "&dest=" + flightForInterview.Dest;
       if (flightForInterview && flightForInterview.Dest) url = url + "&destname=" + flightForInterview.Dest;
+      if (userToken) url = url + "&user_token=" + encodeURIComponent(userToken);
   
       document.getElementById('inputFlightCodeID').value = "";
       window.location.href = url;
@@ -396,11 +397,11 @@
   
     <div>
       </br></br></br></br>
-      <button onclick="start_new_interview()" class="button yellow">Start survey</button>
+      <button onclick="start_new_interview()" class="button red">Start survey</button>
       </br></br>
     </div>
   
-    <div style="background-color:#f9ea97;">
+    <div style="background-color:#D70321;">
     </br>
     </div>
 

@@ -10,7 +10,7 @@ var currentDate;
 var nextDate;
 var download_time;
 
-var total_quota = 500;
+var total_quota;
 var total_arrival_quota = 150;
 var total_completed;
 var total_completed_percent;
@@ -85,24 +85,12 @@ function initCurrentTimeVars() {
   }
   console.log("currentMonth: ", currentMonth);
   switch(currentMonth) {
-    case "08-2023":      
-        total_quota = 675;
+    case "01-2027":
+      total_quota = 2750;
       break;
-    
-      case "10-2023":      
-        total_quota = 500;
-      break;      
 
-    case "05-2024":      
-        total_quota = 600;
-      break;   
-      
-    case "12-2026":      
-        total_quota = 3333;
-      break;
-    
     default:
-      total_quota = 3333;
+      total_quota = 2750;
       break;
   }
 }
@@ -152,7 +140,7 @@ function isCurrentMonth(interviewEndDate)
 }
 
 function notDeparted(flight_time) {
-  var current_time = new Date().toLocaleString('dk-DK', { timeZone: 'Europe/Copenhagen', hour12: false});
+  var current_time = new Date().toLocaleString('dk-DK', { timeZone: 'America/Edmonton', hour12: false});
   //15:13:27
   var current_time_value  = current_time.substring(current_time.length-8,current_time.length-6) * 60;
   current_time_value += current_time.substring(current_time.length-5,current_time.length-3)*1;
@@ -191,7 +179,7 @@ function prepareInterviewData() {
   quota_data = [];
   quota_data.length = 0;
   for (i = 0; i < quota_data_temp.length; i++) {
-    var quota_month =  quota_data_temp[i].Month + "-"  + quota_data_temp[i].Year; 
+    var quota_month =  quota_data_temp[i].Period.substring(5,7) + "-"  + quota_data_temp[i].Period.substring(0,4); 
     if (quota_month== currentMonth)
     {
       quota_data.push(quota_data_temp[i]);
@@ -214,9 +202,9 @@ function prepareInterviewData() {
       )
     {
       
-      if (interview["Airport_Airline"]) {
+      if (interview["Dest"] && interview["AirlineCode"]) {
 
-        interview.Airport_Airline = interview["Dest"];
+        interview.Airport_Airline = interview["Dest"] + "-" + interview["AirlineCode"].substring(0,2); //YVR, WS123 -> YVR-WS
         interview.InterviewEndDate = interview["Interview_Date"];
         interview_data.push(interview);
       }
