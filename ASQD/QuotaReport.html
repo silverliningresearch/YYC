@@ -73,7 +73,7 @@
     // Fetch configuration and load data scripts
     async function loadConfiguration() {
       try {
-        const response = fetchAndEval(CONFIG_URL);
+        const response = fetch(CONFIG_URL);
         gatewayConfig = await response.json();
 
         // Determine data source based on mode
