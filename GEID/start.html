@@ -267,7 +267,7 @@
 
       function drawTable() {
         load_flight_list();
-        document.getElementById('inputFlightCodeID').value = "";
+        // document.getElementById('inputFlightCodeID').value = "";
         CalculateAirportAirLineReport();
         var data = new google.visualization.DataTable();
 
@@ -289,7 +289,7 @@
           var row = daily_plan_data[i];
             { 
                 data.addRows([[row.Date_Time, 
-                row.Flight, row.Dest, 
+                row.Flight, row.DestName, 
                 //row.Next, 
                 //row.doop, 
                 Number(row.remaining_flights), 
@@ -372,10 +372,10 @@
       if (flightForInterview && flightForInterview.AirlineCode) url = url + "&airlinecode=" + flightForInterview.AirlineCode;
       if (flightForInterview && flightForInterview.Airline) url = url + "&airlinename=" + flightForInterview.Airline;
       if (flightForInterview && flightForInterview.Dest) url = url + "&dest=" + flightForInterview.Dest;
-      if (flightForInterview && flightForInterview.Dest) url = url + "&destname=" + flightForInterview.Dest;
+      if (flightForInterview && flightForInterview.DestName) url = url + "&destname=" + flightForInterview.DestName;
       if (userToken) url = url + "&user_token=" + encodeURIComponent(userToken);
   
-      document.getElementById('inputFlightCodeID').value = "";
+      // document.getElementById('inputFlightCodeID').value = "";
       window.location.href = url;
     }
 
@@ -386,17 +386,17 @@
   <body>
     <h2  style="text-align:center;">YYC - GEI Departures</h2>
     </br>
-    <div>
+    <!-- <div>
       <input list="flightDropBoxList" 
         onchange="select_flight()"  
         onkeyup="update_drop_box_list()" 
         placeholder="Please key in flight number:"
         name="inputFlightCodeID" id="inputFlightCodeID" >
       <datalist id="flightDropBoxList">
-    </div>  
+    </div> -->  
   
     <div>
-      </br></br></br></br>
+      </br></br>
       <button onclick="start_new_interview()" class="button red">Start survey</button>
       </br></br>
     </div>

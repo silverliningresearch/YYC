@@ -1,0 +1,21 @@
+#inputFlightCodeID {
+    padding: 5px 5px;
+    font-size: 18px;
+    border: 2px solid grey;
+    float: left; 
+    width: 50%;
+    background: #f1f1f1;
+    margin: 0;
+    position: relative;
+    left: 50%;
+    -ms-transform: translate(-50%, -50%);
+    transform: translate(-50%, -50%);
+} 
+
+#center_ {
+    display: flex; 
+    justify-content: center;
+    align-items: center;
+    height: 200px;
+    border: 3px solid green; 
+  }

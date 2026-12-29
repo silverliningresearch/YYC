@@ -289,7 +289,7 @@
           var row = daily_plan_data[i];
             { 
                 data.addRows([[row.Date_Time, 
-                row.Flight, row.Dest, 
+                row.Flight, row.DestName, 
                 //row.Next, 
                 //row.doop, 
                 Number(row.remaining_flights), 
@@ -372,7 +372,7 @@
       if (flightForInterview && flightForInterview.AirlineCode) url = url + "&airlinecode=" + flightForInterview.AirlineCode;
       if (flightForInterview && flightForInterview.Airline) url = url + "&airlinename=" + flightForInterview.Airline;
       if (flightForInterview && flightForInterview.Dest) url = url + "&dest=" + flightForInterview.Dest;
-      if (flightForInterview && flightForInterview.Dest) url = url + "&destname=" + flightForInterview.Dest;
+      if (flightForInterview && flightForInterview.DestName) url = url + "&destname=" + flightForInterview.DestName;
       if (userToken) url = url + "&user_token=" + encodeURIComponent(userToken);
   
       document.getElementById('inputFlightCodeID').value = "";
