@@ -6,7 +6,6 @@ var daily_plan_data;
 var removed_ids_data;
 
 var currentMonth;
-var currentQuarter; //2027-Q1
 var currentDate;
 var nextDate;
 var download_time;
@@ -77,22 +76,21 @@ function initCurrentTimeVars() {
   
   
   //return [day, month,year].join('-');
-  currentQuarter = getQuarter(currentMonth.substring(0,2), currentMonth.substring(3,7));
   if (document.getElementById('year_month') && document.getElementById('year_month').value.length > 0)
   {
-    if (document.getElementById('year_month').value != "current-quarter")
+    if (document.getElementById('year_month').value != "current-month")
     {
-      currentQuarter = document.getElementById('year_month').value;
+      currentMonth = document.getElementById('year_month').value;
     }
   }
-  console.log("currentQuarter: ", currentQuarter);
-  switch(currentQuarter) {
-    case "2027-Q1":
-      total_quota = 300;
+  console.log("currentMonth: ", currentMonth);
+  switch(currentMonth) {
+    case "01-2027":
+      total_quota = 200;
       break;
 
     default:
-      total_quota = 300;
+      total_quota = 200;
       break;
   }
 }
@@ -168,10 +166,6 @@ function isvalid_id(id)
   }
   return valid;
 }
-function getQuarter(month, year) {
-  return year + "-Q" + Math.ceil(month / 3); //01, 2027 -> 2027-Q1
-}
-
 function prepareInterviewData() {
   var quota_data_temp = JSON.parse(airport_airline_quota);
   removed_ids_data = JSON.parse(removed_ids);
@@ -185,7 +179,8 @@ function prepareInterviewData() {
   quota_data = [];
   quota_data.length = 0;
   for (i = 0; i < quota_data_temp.length; i++) {
-    if (quota_data_temp[i].Period == currentQuarter)
+    var quota_month =  quota_data_temp[i].Period.substring(5,7) + "-"  + quota_data_temp[i].Period.substring(0,4); 
+    if (quota_month== currentMonth)
     {
       quota_data.push(quota_data_temp[i]);
     }
@@ -203,7 +198,7 @@ function prepareInterviewData() {
 
     //only get complete interview & not test
     if (//(interview.InterviewState == "Complete")&& 
-      (getQuarter(interview.Interview_Date.substring(5,7), interview.Interview_Date.substring(0,4)) == currentQuarter)
+      (isCurrentMonth(interview.Interview_Date))
       )
     {
       
@@ -233,7 +228,7 @@ function prepareInterviewData() {
 
     //currentMonth: 02-2023
     //flight.Date: 08-02-2023
-    if (getQuarter(flight.Date.substring(3,5), flight.Date.substring(6,10)) == currentQuarter) { 
+    if (currentMonth == flight.Date.substring(3,10)) { 
       this_month_flight_list.push(flight);
     }
 
